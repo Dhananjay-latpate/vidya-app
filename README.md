@@ -1,7 +1,7 @@
-<h1 align="center">VIDYA — Mobile App</h1>
+<h1 align="center">Eklavya Foundation — Mobile App</h1>
 
 <p align="center">
-  <strong>Android &amp; iOS client for the VIDYA self-hosted media platform</strong>
+  <strong>Android &amp; iOS client for the Eklavya Foundation educational media platform</strong>
 </p>
 <p align="center">
   <img width="100%" alt="Banner image" src="https://github.com/user-attachments/assets/5d87062c-9366-4f47-8e23-91ca905906a8" />
@@ -30,10 +30,10 @@
 
 ## About
 
-This repository contains the **VIDYA mobile client** — an Android and iOS app built with [Capacitor 7](https://capacitorjs.com/) and React 18. It connects to a self-hosted [VIDYA server](https://github.com/dextify-org/vidya) running on your local network or any reachable host.
+This repository contains the **Eklavya Foundation mobile client** — an Android and iOS app built with [Capacitor 7](https://capacitorjs.com/) and React 18. It connects to your [Eklavya / VIDYA-compatible server](https://github.com/Dhananjay-latpate/vidya) on Railway, your LAN, or any HTTPS host.
 
-> **This app requires a running VIDYA server.**
-> See the [VIDYA server repository](https://github.com/dextify-org/vidya) to set one up.
+> **This app requires a running backend.**  
+> Production builds default to the Railway URL baked into `src/config/serverUrl.js`; override with `REACT_APP_DEFAULT_SERVER_URL` at build time.
 
 ---
 
@@ -46,15 +46,17 @@ This repository contains the **VIDYA mobile client** — an Android and iOS app 
 
 ---
 
-## Connecting to Your Server
+## Connecting to your server
 
-On first launch the app will prompt for a server address. Enter the IP or hostname of the machine running VIDYA, including the port:
+**First launch:** No server URL prompt. The app uses the default backend (production Railway unless you changed `REACT_APP_DEFAULT_SERVER_URL` at build time).
+
+**Change URL anytime:** Settings → **Server** → enter a domain or full URL (with or without `https://`) → **Save server URL**. Use **Reset to default** to return to the shipped backend.
+
+Example local backend:
 
 ```
 http://192.168.1.10:31415
 ```
-
-The address is saved in the app and can be changed later from the settings screen.
 
 ---
 

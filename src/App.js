@@ -13,10 +13,8 @@ import Background from "./components/Background/Background";
 import Loader from "./components/Loader/Loader.js";
 import "./style.css";
 import {
-  ensureFixedServerUrl,
-  FIXED_SERVER_URL,
+  ensureDefaultServerUrlIfEmpty,
   getConfiguredServerUrl,
-  hasFixedServerUrl,
 } from "./config/serverUrl.js";
 import { updateCacheOnPreferenceChange } from "./api/axiosInstance.js";
 
@@ -90,9 +88,9 @@ const AppContent = () => {
     const initApp = async () => {
       setIsLoading(true);
       try {
-        if (hasFixedServerUrl()) {
-          await ensureFixedServerUrl();
-          updateCacheOnPreferenceChange("IP", FIXED_SERVER_URL);
+        const seeded = await ensureDefaultServerUrlIfEmpty();
+        if (seeded) {
+          updateCacheOnPreferenceChange("IP", seeded);
         }
 
         const serverURL = await getConfiguredServerUrl();
@@ -208,6 +206,10 @@ const AppContent = () => {
     setIsFirstStartUp(false);
   };
 
+  const handleServerUnreachable = () => {
+    navigate("/settings/server", { replace: true });
+  };
+
   if (appState.showFirstStartUp) {
     return (
       <>
@@ -228,7 +230,7 @@ const AppContent = () => {
         </>
       }
     >
-      <AuthProvider>
+      <AuthProvider onServerUnreachable={handleServerUnreachable}>
         <Background />
         <AnimatedRoutes />
       </AuthProvider>

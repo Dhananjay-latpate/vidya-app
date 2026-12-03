@@ -1,43 +1,61 @@
 import { Preferences } from "@capacitor/preferences";
 
-const CACHE_KEY_IP = "IP";
+export const CACHE_KEY_IP = "IP";
 
 const trimTrailingSlash = (url) => url.replace(/\/$/, "");
 
 /**
- * Production backend — override at build time with REACT_APP_FIXED_SERVER_URL.
+ * Shipped default backend. Override at build time with REACT_APP_DEFAULT_SERVER_URL.
+ * Users can change the active URL in Settings; preferences always win over this default.
  */
-export const FIXED_SERVER_URL = trimTrailingSlash(
-  (process.env.REACT_APP_FIXED_SERVER_URL || "").trim() ||
-    "https://vidya-production-ec1d03bb.up.railway.app",
+export const DEFAULT_SERVER_URL = trimTrailingSlash(
+  (
+    process.env.REACT_APP_DEFAULT_SERVER_URL ||
+    process.env.REACT_APP_FIXED_SERVER_URL ||
+    ""
+  ).trim() || "https://vidya-production-ec1d03bb.up.railway.app",
 );
 
-export const hasFixedServerUrl = () => Boolean(FIXED_SERVER_URL);
-
-export const getConfiguredServerUrl = async () => {
-  if (FIXED_SERVER_URL) {
-    return FIXED_SERVER_URL;
-  }
+export const getStoredServerUrl = async () => {
   try {
     const { value } = await Preferences.get({ key: CACHE_KEY_IP });
-    return value ? trimTrailingSlash(value) : null;
+    return value?.trim() ? trimTrailingSlash(value.trim()) : null;
   } catch {
     return null;
   }
 };
 
-/** Persist fixed URL to preferences so existing IP reads keep working. */
-export const ensureFixedServerUrl = async () => {
-  if (!FIXED_SERVER_URL) {
-    return false;
-  }
-  await Preferences.set({ key: CACHE_KEY_IP, value: FIXED_SERVER_URL });
+/** Active API base: saved preference, else build default. */
+export const getConfiguredServerUrl = async () => {
+  const stored = await getStoredServerUrl();
+  if (stored) return stored;
+  return DEFAULT_SERVER_URL || null;
+};
+
+export const persistServerUrl = async (url) => {
+  const normalized = trimTrailingSlash(url.trim());
+  await Preferences.set({ key: CACHE_KEY_IP, value: normalized });
   localStorage.setItem(
     CACHE_KEY_IP,
     JSON.stringify({
-      value: FIXED_SERVER_URL,
+      value: normalized,
       timestamp: Date.now(),
     }),
   );
-  return true;
+  return normalized;
+};
+
+/** First launch only: seed preferences when nothing is saved yet. */
+export const ensureDefaultServerUrlIfEmpty = async () => {
+  const stored = await getStoredServerUrl();
+  if (stored) return stored;
+  if (!DEFAULT_SERVER_URL) return null;
+  await persistServerUrl(DEFAULT_SERVER_URL);
+  return DEFAULT_SERVER_URL;
+};
+
+export const resetServerUrlToDefault = async () => {
+  if (!DEFAULT_SERVER_URL) return null;
+  await persistServerUrl(DEFAULT_SERVER_URL);
+  return DEFAULT_SERVER_URL;
 };

@@ -1,6 +1,6 @@
 import axios from "axios";
 import { Preferences } from "@capacitor/preferences";
-import { FIXED_SERVER_URL } from "../config/serverUrl.js";
+import { getConfiguredServerUrl } from "../config/serverUrl.js";
 
 const axiosInstance = axios.create();
 
@@ -13,10 +13,6 @@ const preferencesCache = {
 };
 
 const getIP = async () => {
-  if (FIXED_SERVER_URL) {
-    return FIXED_SERVER_URL;
-  }
-
   const now = Date.now();
 
   if (
@@ -27,12 +23,13 @@ const getIP = async () => {
   }
 
   try {
-    const { value } = await Preferences.get({ key: "IP" });
-    preferencesCache.ip = value;
+    const url = await getConfiguredServerUrl();
+    preferencesCache.ip = url;
     preferencesCache.lastIPFetch = now;
-    return preferencesCache.ip;
+    return url;
   } catch (error) {
-    console.error("Error reading IP from preferences:", error);
+    console.error("Error resolving server URL:", error);
+    return null;
   }
 };
 
@@ -69,9 +66,7 @@ const updateCacheOnPreferenceChange = (key, value) => {
   if (key === "IP") {
     preferencesCache.ip = value;
     preferencesCache.lastIPFetch = Date.now();
-    if (!FIXED_SERVER_URL) {
-      axiosInstance.defaults.baseURL = value;
-    }
+    axiosInstance.defaults.baseURL = value;
   } else if (key === "token") {
     preferencesCache.token = value;
     preferencesCache.lastTokenFetch = Date.now();
@@ -80,9 +75,7 @@ const updateCacheOnPreferenceChange = (key, value) => {
 
 axiosInstance.interceptors.request.use(
   async (config) => {
-    if (FIXED_SERVER_URL) {
-      config.baseURL = FIXED_SERVER_URL;
-    } else if (
+    if (
       Date.now() - preferencesCache.lastIPFetch >=
       preferencesCache.CACHE_EXPIRY
     ) {

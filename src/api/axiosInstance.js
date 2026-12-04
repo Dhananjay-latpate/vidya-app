@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 import { getConfiguredServerUrl } from "../config/serverUrl.js";
 
 const axiosInstance = axios.create();

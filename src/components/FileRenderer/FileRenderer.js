@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Browser } from "@capacitor/browser";
+import { openInBrowser } from "../../platform/browser.js";
 import {
   FileArchiveSolid,
   FileBlankSolid,
@@ -17,10 +17,7 @@ const FileRenderer = ({ fileType, fileSrc, fileName }) => {
   const [htmlError, setHtmlError] = useState(null);
   const handleDownload = async () => {
     try {
-      const openCapacitorSite = async () => {
-        await Browser.open({ url: fileSrc });
-      };
-      openCapacitorSite();
+      await openInBrowser(fileSrc);
     } catch (error) {
       alert("An unexpected error occurred");
       console.error(error);

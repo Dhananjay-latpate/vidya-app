@@ -7,7 +7,7 @@ import Toast from "../components/Toast/Toast";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import Loader from "../components/Loader/Loader";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 
 const Instructor = () => {
   const [instructors, setInstructors] = useState([]);

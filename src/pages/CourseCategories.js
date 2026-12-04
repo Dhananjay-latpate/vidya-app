@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "../api/axiosInstance";
 import Loader from "../components/Loader/Loader";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 const CourseCategories = ({ category }) => {
   const [courses, setCourses] = useState(null);
   const [loading, setLoading] = useState(true);

@@ -1,7 +1,7 @@
 import axios from "../api/axiosInstance.js";
 import { createContext, useContext, useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children, onServerUnreachable }) => {

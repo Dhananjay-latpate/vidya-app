@@ -1,19 +1,19 @@
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 
 export const CACHE_KEY_IP = "IP";
 
 const trimTrailingSlash = (url) => url.replace(/\/$/, "");
 
 /**
- * Shipped default backend. Override at build time with REACT_APP_DEFAULT_SERVER_URL.
- * Users can change the active URL in Settings; preferences always win over this default.
+ * Railway production API. Override: REACT_APP_DEFAULT_SERVER_URL or EXPO_PUBLIC_DEFAULT_SERVER_URL.
  */
 export const DEFAULT_SERVER_URL = trimTrailingSlash(
   (
     process.env.REACT_APP_DEFAULT_SERVER_URL ||
     process.env.REACT_APP_FIXED_SERVER_URL ||
+    process.env.EXPO_PUBLIC_DEFAULT_SERVER_URL ||
     ""
-  ).trim() || "https://vidya-production-ec1d03bb.up.railway.app",
+  ).trim() || "https://vidya-production-93473c3d.up.railway.app",
 );
 
 export const getStoredServerUrl = async () => {

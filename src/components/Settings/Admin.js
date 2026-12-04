@@ -12,7 +12,7 @@ import {
   FileBlank,
 } from "../../assets";
 import axios from "../../api/axiosInstance";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../../platform/preferences.js";
 import { BRAND } from "../../config/brand.js";
 
 const formatElapsed = (seconds) => {

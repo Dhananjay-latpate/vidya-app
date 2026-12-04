@@ -4,11 +4,10 @@ import {
   useNavigate,
   useLocation,
 } from "react-router-dom";
-import { App as CapacitorApp } from "@capacitor/app";
-import { Preferences } from "@capacitor/preferences";
-import { Capacitor } from "@capacitor/core";
 import axios from "./api/axiosInstance.js";
-import { SafeArea } from "capacitor-plugin-safe-area";
+import { Preferences } from "./platform/preferences.js";
+import { SafeArea } from "./platform/safeArea.js";
+import { isNativePlatform, exitApp, onBackButton } from "./platform/native.js";
 import Background from "./components/Background/Background";
 import Loader from "./components/Loader/Loader.js";
 import "./style.css";
@@ -165,12 +164,12 @@ const AppContent = () => {
   }, [isLoading, isFirstStartUp]);
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
+    if (!isNativePlatform()) return;
 
-    const listener = CapacitorApp.addListener("backButton", () => {
+    const listener = onBackButton(() => {
       const isOnExitPath = EXIT_ON_BACK_PATHS.includes(location.pathname);
       if (appState.showFirstStartUp || isOnExitPath) {
-        CapacitorApp.exitApp();
+        exitApp();
       } else {
         navigate(-1);
       }

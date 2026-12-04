@@ -1,33 +1,37 @@
 {
-  "name": "vidya-app",
+  "name": "eklavya-foundation-app",
   "version": "1.1.0",
   "private": true,
+  "main": "expo/AppEntry.js",
   "dependencies": {
-    "@capacitor/android": "^7.2.0",
-    "@capacitor/app": "^7.0.1",
-    "@capacitor/browser": "^7.0.1",
-    "@capacitor/cli": "^7.2.0",
-    "@capacitor/core": "^7.2.0",
-    "@capacitor/ios": "^7.2.0",
-    "@capacitor/preferences": "^7.0.1",
-    "@capacitor/status-bar": "^7.0.1",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
     "axios": "^1.7.7",
-    "capacitor-plugin-safe-area": "^4.0.0",
+    "expo": "~52.0.47",
+    "expo-constants": "~17.0.8",
+    "expo-file-system": "~18.0.12",
+    "expo-status-bar": "~2.0.1",
     "framer-motion": "^11.11.1",
-    "react": "^18.3.1",
+    "react": "18.3.1",
     "react-chartjs-2": "^5.2.0",
-    "react-dom": "^18.3.1",
+    "react-dom": "18.3.1",
+    "react-native": "0.76.9",
+    "react-native-webview": "13.12.5",
     "react-parallax-tilt": "^1.7.245",
     "react-router-dom": "^6.26.2",
     "react-scripts": "5.0.1",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
+    "start": "expo start",
+    "start:web": "react-scripts start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "build": "npm run build:web",
+    "build:web": "react-scripts build",
+    "build:native": "npm run build:web && node scripts/stage-web-bundle.mjs",
+    "generate:assets": "node scripts/generate-expo-assets.mjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
@@ -50,6 +54,10 @@
     ]
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5"
+    "@expo/config-plugins": "~9.0.0",
+    "@types/react": "~18.3.12",
+    "fs-extra": "^11.3.0",
+    "sharp": "^0.35.6",
+    "typescript": "~5.3.3"
   }
 }

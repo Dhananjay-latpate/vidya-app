@@ -6,7 +6,7 @@ import PreNav from "../components/Navbar/PreNav";
 import Admin from "../components/Settings/Admin";
 import { useAuth } from "../context/AuthContext";
 import axios, { updateCacheOnPreferenceChange } from "../api/axiosInstance";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 import {
   DEFAULT_SERVER_URL,
   getStoredServerUrl,

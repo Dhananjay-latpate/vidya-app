@@ -48,9 +48,24 @@ This repository contains the **Eklavya Foundation mobile client** — an Android
 
 ## Connecting to your server
 
-**First launch:** No server URL prompt. The app uses the default backend (production Railway unless you changed `REACT_APP_DEFAULT_SERVER_URL` at build time).
+**Default backend (Railway):** `https://vidya-production-93473c3d.up.railway.app`
 
-**Change URL anytime:** Settings → **Server** → enter a domain or full URL (with or without `https://`) → **Save server URL**. Use **Reset to default** to return to the shipped backend.
+**First launch:** No server URL prompt — the app seeds the Railway URL above (override at build with `REACT_APP_DEFAULT_SERVER_URL` / `EXPO_PUBLIC_DEFAULT_SERVER_URL`).
+
+**Change URL anytime:** Settings → **Server** → Save, or **Reset to default**.
+
+### Expo / EAS (Android & iOS)
+
+Native builds use **Expo** with a WebView shell (`App.tsx`) around the React web bundle.
+
+```bash
+npm install
+npm run generate:assets   # Eklavya logo → icons (optional if assets/expo already committed)
+npm run build:native      # CRA build + copy to assets/web
+npx eas-cli build --platform android --profile preview
+```
+
+Connect [Dhananjay-latpate/vidya-app](https://github.com/Dhananjay-latpate/vidya-app) to your Expo account, run `eas init`, then cloud-build with the Expo MCP or `eas build`. Web-only dev: `npm run start:web`.
 
 Example local backend:
 
@@ -68,10 +83,9 @@ http://192.168.1.10:31415
 | -------------- | ---------------------------- |
 | Node.js        | 20+                          |
 | npm            | 10+                          |
-| Android Studio | Latest stable                |
-| JDK            | 17+                          |
-| Xcode          | 15+ (macOS only, iOS builds) |
-| CocoaPods      | Latest (iOS builds)          |
+| Expo / EAS CLI | Latest (`npx eas-cli`)       |
+| Android Studio | Optional (local `expo run:android`) |
+| Xcode          | 15+ (macOS, local iOS only)  |
 
 ### Setup
 

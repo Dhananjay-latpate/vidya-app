@@ -14,17 +14,22 @@ if (!fs.existsSync(src)) {
   process.exit(1);
 }
 
-const targets = [
-  path.join(root, "android", "app", "src", "main", "assets", "web"),
-  path.join(root, "ios", "web"),
-];
-
 let copied = 0;
-for (const dest of targets) {
-  const parent = path.dirname(dest);
-  if (!fs.existsSync(parent)) {
-    continue;
-  }
+
+const androidApp = path.join(root, "android", "app");
+if (fs.existsSync(androidApp)) {
+  const dest = path.join(androidApp, "src", "main", "assets", "web");
+  fs.ensureDirSync(dest);
+  fs.emptyDirSync(dest);
+  fs.copySync(src, dest, { overwrite: true });
+  console.log(`[sync-native-web-assets] Copied to ${path.relative(root, dest)}`);
+  copied += 1;
+}
+
+const iosRoot = path.join(root, "ios");
+if (fs.existsSync(iosRoot)) {
+  const dest = path.join(iosRoot, "web");
+  fs.ensureDirSync(dest);
   fs.emptyDirSync(dest);
   fs.copySync(src, dest, { overwrite: true });
   console.log(`[sync-native-web-assets] Copied to ${path.relative(root, dest)}`);
@@ -32,8 +37,8 @@ for (const dest of targets) {
 }
 
 if (copied === 0) {
-  console.warn(
-    "[sync-native-web-assets] No android/ios folders yet — run after expo prebuild on EAS",
+  console.error(
+    "[sync-native-web-assets] android/app and ios/ not found — run after expo prebuild",
   );
   process.exit(1);
 }

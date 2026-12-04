@@ -65,7 +65,13 @@ npm run build:native      # CRA build + copy to assets/web
 npx eas-cli build --platform android --profile preview
 ```
 
-Connect [Dhananjay-latpate/vidya-app](https://github.com/Dhananjay-latpate/vidya-app) to your Expo account, run `eas init`, then cloud-build with the Expo MCP or `eas build`. Web-only dev: `npm run start:web`.
+Expo project: **`@resillix/eklavya-foundation`** (GitHub: [Dhananjay-latpate/vidya-app](https://github.com/Dhananjay-latpate/vidya-app)). Cloud build:
+
+```bash
+npx eas-cli build --platform android --profile preview
+```
+
+Web-only dev: `npm run start:web`.
 
 Example local backend:
 

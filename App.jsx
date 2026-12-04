@@ -2,26 +2,32 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Platform, StatusBar, View } from "react-native";
 import { WebView } from "react-native-webview";
 import Constants from "expo-constants";
-import * as FileSystem from "expo-file-system";
 
 const devWebUrl =
   process.env.EXPO_PUBLIC_DEV_WEB_URL || "http://localhost:3000";
 
-const bundledServerUrl =
+const productionWebUrl = (
   Constants.expoConfig?.extra?.defaultServerUrl ||
-  "https://vidya-production-93473c3d.up.railway.app";
+  process.env.EXPO_PUBLIC_DEFAULT_SERVER_URL ||
+  "https://vidya-production-93473c3d.up.railway.app"
+).replace(/\/$/, "");
 
-const ANDROID_BUNDLED_URI = "file:///android_asset/web/index.html";
-
-function getIosBundledUri() {
-  const base = FileSystem.bundleDirectory;
-  if (!base) return null;
-  const filePath = `${base}web/index.html`;
-  return filePath.startsWith("file://") ? filePath : `file://${filePath}`;
+/**
+ * Release builds load the hosted SPA over HTTPS. Android WebView often fails to
+ * run the embedded file:// CRA bundle (CSS loads → blank peach screen, no JS UI).
+ */
+function getReleaseWebUri() {
+  const useBundled =
+    String(process.env.EXPO_PUBLIC_USE_BUNDLED_WEB || "").toLowerCase() ===
+    "true";
+  if (useBundled && Platform.OS === "android") {
+    return "file:///android_asset/web/index.html";
+  }
+  return productionWebUrl;
 }
 
-function buildWebSource(uri, useAndroidBase) {
-  if (Platform.OS === "android" && useAndroidBase && uri.startsWith("file:///android_asset/")) {
+function buildWebSource(uri) {
+  if (uri.startsWith("file:///android_asset/")) {
     return {
       uri,
       baseUrl: "file:///android_asset/web/",
@@ -33,29 +39,22 @@ function buildWebSource(uri, useAndroidBase) {
 export default function App() {
   const webViewRef = useRef(null);
   const canGoBackRef = useRef(false);
-  const usingRemoteFallbackRef = useRef(false);
+  const reloadAttemptsRef = useRef(0);
 
   const [webSource, setWebSource] = useState(null);
 
   useEffect(() => {
     if (__DEV__) {
-      setWebSource(buildWebSource(devWebUrl, false));
+      setWebSource(buildWebSource(devWebUrl));
       return;
     }
-    if (Platform.OS === "android") {
-      setWebSource(buildWebSource(ANDROID_BUNDLED_URI, true));
-      return;
-    }
-    const iosUri = getIosBundledUri();
-    setWebSource(
-      buildWebSource(iosUri ?? bundledServerUrl, Boolean(iosUri)),
-    );
+    setWebSource(buildWebSource(getReleaseWebUri()));
   }, []);
 
-  const switchToRemoteUi = useCallback(() => {
-    if (usingRemoteFallbackRef.current) return;
-    usingRemoteFallbackRef.current = true;
-    setWebSource(buildWebSource(bundledServerUrl.replace(/\/$/, ""), false));
+  const reloadHostedApp = useCallback(() => {
+    if (reloadAttemptsRef.current >= 2) return;
+    reloadAttemptsRef.current += 1;
+    setWebSource(buildWebSource(productionWebUrl));
   }, []);
 
   const onAndroidBack = useCallback(() => {
@@ -87,26 +86,26 @@ export default function App() {
       <WebView
         ref={webViewRef}
         source={webSource}
-        style={{ flex: 1 }}
+        style={{ flex: 1, backgroundColor: "#f8edeb" }}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
         allowsFullscreenVideo
         domStorageEnabled
         javaScriptEnabled
+        thirdPartyCookiesEnabled
+        sharedCookiesEnabled
         originWhitelist={["*"]}
         allowFileAccess
         allowUniversalAccessFromFileURLs
         allowFileAccessFromFileURLs
         mixedContentMode="always"
+        setSupportMultipleWindows={false}
         onNavigationStateChange={(nav) => {
           canGoBackRef.current = nav.canGoBack;
         }}
-        onError={() => {
-          if (!__DEV__) switchToRemoteUi();
-        }}
-        onHttpError={() => {
-          if (!__DEV__) switchToRemoteUi();
-        }}
+        onError={reloadHostedApp}
+        onHttpError={reloadHostedApp}
+        onContentProcessDidTerminate={reloadHostedApp}
         onMessage={(event) => {
           try {
             const data = JSON.parse(event.nativeEvent.data);
@@ -117,6 +116,10 @@ export default function App() {
             // ignore
           }
         }}
+        injectedJavaScriptBeforeContentLoaded={`
+          window.isExpoNativeShell = true;
+          true;
+        `}
         injectedJavaScript={`
           (function() {
             var meta = document.querySelector('meta[name=viewport]');

@@ -5,6 +5,7 @@ const DEFAULT_SERVER_URL =
 
 module.exports = {
   expo: {
+    owner: "resillix",
     name: "Eklavya Foundation",
     slug: "eklavya-foundation",
     version: "1.1.0",

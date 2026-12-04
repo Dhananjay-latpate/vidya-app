@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { BackHandler, Platform, StatusBar } from "react-native";
-import { WebView, type WebViewNavigation } from "react-native-webview";
+import { WebView } from "react-native-webview";
 import Constants from "expo-constants";
 import * as FileSystem from "expo-file-system";
 
@@ -10,7 +10,7 @@ const devWebUrl =
 const bundledWebIndex = `${FileSystem.bundleDirectory}web/index.html`;
 
 export default function App() {
-  const webViewRef = useRef<WebView>(null);
+  const webViewRef = useRef(null);
   const canGoBackRef = useRef(false);
 
   const webSource = __DEV__
@@ -47,7 +47,7 @@ export default function App() {
         originWhitelist={["*"]}
         allowFileAccess
         allowUniversalAccessFromFileURLs
-        onNavigationStateChange={(nav: WebViewNavigation) => {
+        onNavigationStateChange={(nav) => {
           canGoBackRef.current = nav.canGoBack;
         }}
         onMessage={(event) => {

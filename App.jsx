@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { BackHandler, Platform, StatusBar } from "react-native";
 import { WebView } from "react-native-webview";
 import Constants from "expo-constants";
@@ -7,15 +7,33 @@ import * as FileSystem from "expo-file-system";
 const devWebUrl =
   process.env.EXPO_PUBLIC_DEV_WEB_URL || "http://localhost:3000";
 
-const bundledWebIndex = `${FileSystem.bundleDirectory}web/index.html`;
+/** Production WebView entry (plugin copies CRA build into native assets). */
+function getBundledWebIndexUri() {
+  if (Platform.OS === "android") {
+    return "file:///android_asset/web/index.html";
+  }
+  const base = FileSystem.bundleDirectory;
+  if (!base) {
+    return null;
+  }
+  const path = `${base}web/index.html`;
+  return path.startsWith("file://") ? path : `file://${path}`;
+}
 
 export default function App() {
   const webViewRef = useRef(null);
   const canGoBackRef = useRef(false);
 
-  const webSource = __DEV__
-    ? { uri: devWebUrl }
-    : { uri: bundledWebIndex };
+  const webSource = useMemo(() => {
+    if (__DEV__) {
+      return { uri: devWebUrl };
+    }
+    const uri = getBundledWebIndexUri();
+    if (!uri) {
+      console.error("[App] Bundled web index URI could not be resolved");
+    }
+    return { uri: uri ?? devWebUrl };
+  }, []);
 
   const onAndroidBack = useCallback(() => {
     if (canGoBackRef.current && webViewRef.current) {

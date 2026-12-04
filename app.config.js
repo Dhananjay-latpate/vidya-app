@@ -38,6 +38,6 @@ module.exports = {
         projectId: "03d5ea6a-c65e-4ed3-88b2-abc0cdb60b8d",
       },
     },
-    plugins: ["./plugins/withBundledWeb.cjs"],
+    plugins: ["expo-asset", "./plugins/withBundledWeb.cjs"],
   },
 };

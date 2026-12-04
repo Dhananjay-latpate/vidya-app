@@ -34,6 +34,7 @@
     "build": "npm run build:web",
     "build:web": "react-scripts build",
     "build:native": "npm run build:web && node scripts/stage-web-bundle.mjs",
+    "eas-build-post-install": "npm run build:native",
     "generate:assets": "node scripts/generate-expo-assets.mjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject"

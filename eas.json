@@ -13,7 +13,6 @@
       }
     },
     "preview": {
-      "prebuildCommand": "npm run build:native",
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_DEFAULT_SERVER_URL": "https://vidya-production-93473c3d.up.railway.app",
@@ -24,7 +23,6 @@
       }
     },
     "production": {
-      "prebuildCommand": "npm run build:native",
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_DEFAULT_SERVER_URL": "https://vidya-production-93473c3d.up.railway.app",

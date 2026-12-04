@@ -2,7 +2,7 @@ import PreNav from "../components/Navbar/PreNav";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import axios from "../api/axiosInstance.js";
-import { Browser } from "@capacitor/browser";
+import { openInBrowser } from "../platform/browser.js";
 import {
   DotsVerticalRounded,
   Plus,
@@ -27,7 +27,7 @@ import {
   useCallback,
   useLayoutEffect,
 } from "react";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 
 import Toast from "../components/Toast/Toast.js";
 import { useAuth } from "../context/AuthContext.js";
@@ -112,7 +112,7 @@ const LectureItem = memo(
     const handleDownload = async (fileSrc) => {
       try {
         const openCapacitorSite = async () => {
-          await Browser.open({ url: fileSrc });
+          await openInBrowser(fileSrc);
         };
         openCapacitorSite();
       } catch (error) {

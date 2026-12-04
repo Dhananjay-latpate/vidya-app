@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import React, { useState, useRef, useCallback, memo, useEffect } from "react";
-import { Capacitor } from "@capacitor/core";
-import { StatusBar } from "@capacitor/status-bar";
+import { StatusBar } from "../../platform/statusBar.js";
+import { isNativePlatform } from "../../platform/native.js";
 import axios from "../../api/axiosInstance";
 import {
   Captions,
@@ -351,11 +351,11 @@ const standardQualityPattern = /^\d{3,4}p$/;
 const HLS_MIME_TYPE = "application/vnd.apple.mpegurl";
 
 const currentPlatform = (() => {
-  try {
-    return Capacitor.getPlatform();
-  } catch (error) {
-    return "web";
+  if (!isNativePlatform()) return "web";
+  if (typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    return "ios";
   }
+  return "android";
 })();
 
 const isSafariOrIosBrowser = () => {

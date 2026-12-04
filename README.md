@@ -1,7 +1,7 @@
-<h1 align="center">VIDYA — Mobile App</h1>
+<h1 align="center">Eklavya Foundation — Mobile App</h1>
 
 <p align="center">
-  <strong>Android &amp; iOS client for the VIDYA self-hosted media platform</strong>
+  <strong>Android &amp; iOS client for the Eklavya Foundation educational media platform</strong>
 </p>
 <p align="center">
   <img width="100%" alt="Banner image" src="https://github.com/user-attachments/assets/5d87062c-9366-4f47-8e23-91ca905906a8" />
@@ -30,10 +30,10 @@
 
 ## About
 
-This repository contains the **VIDYA mobile client** — an Android and iOS app built with [Capacitor 7](https://capacitorjs.com/) and React 18. It connects to a self-hosted [VIDYA server](https://github.com/dextify-org/vidya) running on your local network or any reachable host.
+This repository contains the **Eklavya Foundation mobile client** — an Android and iOS app built with [Capacitor 7](https://capacitorjs.com/) and React 18. It connects to your [Eklavya / VIDYA-compatible server](https://github.com/Dhananjay-latpate/vidya) on Railway, your LAN, or any HTTPS host.
 
-> **This app requires a running VIDYA server.**
-> See the [VIDYA server repository](https://github.com/dextify-org/vidya) to set one up.
+> **This app requires a running backend.**  
+> Production builds default to the Railway URL baked into `src/config/serverUrl.js`; override with `REACT_APP_DEFAULT_SERVER_URL` at build time.
 
 ---
 
@@ -46,15 +46,38 @@ This repository contains the **VIDYA mobile client** — an Android and iOS app 
 
 ---
 
-## Connecting to Your Server
+## Connecting to your server
 
-On first launch the app will prompt for a server address. Enter the IP or hostname of the machine running VIDYA, including the port:
+**Default backend (Railway):** `https://vidya-production-93473c3d.up.railway.app`
+
+**First launch:** No server URL prompt — the app seeds the Railway URL above (override at build with `REACT_APP_DEFAULT_SERVER_URL` / `EXPO_PUBLIC_DEFAULT_SERVER_URL`).
+
+**Change URL anytime:** Settings → **Server** → Save, or **Reset to default**.
+
+### Expo / EAS (Android & iOS)
+
+Native builds use **Expo** with a WebView shell (`App.tsx`) around the React web bundle.
+
+```bash
+npm install
+npm run generate:assets   # Eklavya logo → icons (optional if assets/expo already committed)
+npm run build:native      # CRA build + copy to assets/web
+npx eas-cli build --platform android --profile preview
+```
+
+Expo project: **`@resillix/eklavya-foundation`** (GitHub: [Dhananjay-latpate/vidya-app](https://github.com/Dhananjay-latpate/vidya-app)). Cloud build:
+
+```bash
+npx eas-cli build --platform android --profile preview
+```
+
+Web-only dev: `npm run start:web`.
+
+Example local backend:
 
 ```
 http://192.168.1.10:31415
 ```
-
-The address is saved in the app and can be changed later from the settings screen.
 
 ---
 
@@ -66,10 +89,9 @@ The address is saved in the app and can be changed later from the settings scree
 | -------------- | ---------------------------- |
 | Node.js        | 20+                          |
 | npm            | 10+                          |
-| Android Studio | Latest stable                |
-| JDK            | 17+                          |
-| Xcode          | 15+ (macOS only, iOS builds) |
-| CocoaPods      | Latest (iOS builds)          |
+| Expo / EAS CLI | Latest (`npx eas-cli`)       |
+| Android Studio | Optional (local `expo run:android`) |
+| Xcode          | 15+ (macOS, local iOS only)  |
 
 ### Setup
 

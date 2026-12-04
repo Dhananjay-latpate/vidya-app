@@ -26,9 +26,9 @@ import {
 } from "../assets";
 import Loader from "../components/Loader/Loader.js";
 import { useParams, useLocation } from "react-router-dom";
-import { Browser } from "@capacitor/browser";
+import { openInBrowser } from "../platform/browser.js";
 import FileRenderer from "../components/FileRenderer/FileRenderer.js";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 const ICON_MAP = {
   video: <VideoSolid />,
   pdf: <FilePdfSolid />,
@@ -46,7 +46,7 @@ const LectureTypeIcon = memo(({ type }) => {
 const handleDownload = async (url) => {
   try {
     const openCapacitorSite = async () => {
-      await Browser.open({ url });
+      await openInBrowser(url);
     };
     openCapacitorSite();
   } catch (error) {

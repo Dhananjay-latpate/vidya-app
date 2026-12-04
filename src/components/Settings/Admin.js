@@ -12,7 +12,8 @@ import {
   FileBlank,
 } from "../../assets";
 import axios from "../../api/axiosInstance";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../../platform/preferences.js";
+import { BRAND } from "../../config/brand.js";
 
 const formatElapsed = (seconds) => {
   const minutes = Math.floor(seconds / 60);
@@ -1040,7 +1041,7 @@ const Admin = () => {
         </div>
         {scheduleDraft.trigger === "startup" && (
           <div className="scan-schedule-next">
-            A scan runs whenever the VIDYA server starts.
+            {BRAND.serverStartHint}
           </div>
         )}
         {scanSchedule.nextRunAt && (

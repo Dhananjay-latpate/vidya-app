@@ -1,14 +1,21 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useLocation } from "react-router-dom";
 import Toast from "../components/Toast/Toast";
 import PreNav from "../components/Navbar/PreNav";
 import Admin from "../components/Settings/Admin";
 import { useAuth } from "../context/AuthContext";
-import { updateCacheOnPreferenceChange } from "../api/axiosInstance";
-import axios from "../api/axiosInstance";
-import { TrashAltSolid } from "../assets";
-import { Preferences } from "@capacitor/preferences";
+import axios, { updateCacheOnPreferenceChange } from "../api/axiosInstance";
+import { Preferences } from "../platform/preferences.js";
+import {
+  DEFAULT_SERVER_URL,
+  getStoredServerUrl,
+  persistServerUrl,
+  resetServerUrlToDefault,
+} from "../config/serverUrl.js";
+import { verifyAndNormalizeServerUrl } from "../utils/verifyServerUrl.js";
+import { BRAND } from "../config/brand.js";
+
 const Settings = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -73,64 +80,141 @@ const Settings = () => {
   );
 };
 const ServerSettings = () => {
-  const [serverRemoveModal, setServerRemoveModal] = useState(false);
-  const [serverIP, setSereverIP] = useState("");
+  const [currentUrl, setCurrentUrl] = useState("");
+  const [draftUrl, setDraftUrl] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState("success");
+
   useEffect(() => {
-    const getServerIP = async () => {
-      const { value } = await Preferences.get({ key: "IP" });
-      setSereverIP(value);
+    const load = async () => {
+      const url = (await getStoredServerUrl()) || DEFAULT_SERVER_URL || "";
+      setCurrentUrl(url);
+      setDraftUrl(url);
     };
-    getServerIP();
+    load();
   }, []);
-  const handleServerRemove = async () => {
-    await Preferences.remove({ key: "IP" });
 
-    localStorage.removeItem("IP");
-
-    await Preferences.remove({ key: "first_startup_check" });
+  const applyUrl = async (validUrl) => {
+    await persistServerUrl(validUrl);
+    updateCacheOnPreferenceChange("IP", validUrl);
     localStorage.removeItem("first_startup_check");
-
-    updateCacheOnPreferenceChange("IP", null);
-
+    await Preferences.remove({ key: "first_startup_check" });
+    setCurrentUrl(validUrl);
+    setDraftUrl(validUrl);
+    setToastMessage("Server connection updated.");
+    setToastType("success");
+    setShowToast(true);
     setTimeout(() => {
       window.location.href = "/";
-    }, 100);
+    }, 1200);
   };
+
+  const handleSave = async () => {
+    setIsSubmitting(true);
+    try {
+      const validUrl = await verifyAndNormalizeServerUrl(draftUrl);
+      if (validUrl) {
+        await applyUrl(validUrl);
+      } else {
+        setToastMessage(
+          "Unable to connect. Check the address and try again.",
+        );
+        setToastType("error");
+        setShowToast(true);
+      }
+    } catch (error) {
+      console.error("Error setting server URL:", error);
+      setToastMessage("Failed to update server URL.");
+      setToastType("error");
+      setShowToast(true);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResetDefault = async () => {
+    if (!DEFAULT_SERVER_URL) return;
+    setIsSubmitting(true);
+    try {
+      const validUrl = await verifyAndNormalizeServerUrl(DEFAULT_SERVER_URL);
+      if (validUrl) {
+        await resetServerUrlToDefault();
+        await applyUrl(validUrl);
+      } else {
+        setToastMessage("Default server is not reachable right now.");
+        setToastType("error");
+        setShowToast(true);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <div className="settings-content">
-      <div className="settings-title">Server</div>
-      <div className="folder-div">
-        <div className="folder-name-div">{serverIP}</div>
-        <span onClick={() => setServerRemoveModal(true)}>
-          <TrashAltSolid />
-        </span>
-      </div>
-      {serverRemoveModal && (
-        <div className="modal-overlay">
-          <div className="modal small-modal">
-            <div className="confiramation-dialog">
-              <div className="dialog-message">
-                Are you sure want to delete :
-              </div>
-              <div className="dialog-directory">{serverIP}</div>
-            </div>
-            <div className="confiramtion-button-group">
-              <div className="yes-button" onClick={handleServerRemove}>
-                Yes
-              </div>
-              <div
-                className="cancel-button"
-                onClick={() => setServerRemoveModal(false)}
-              >
-                Cancel
-              </div>
-            </div>
+    <>
+      {showToast && (
+        <Toast
+          message={toastMessage}
+          type={toastType}
+          duration={3000}
+          onClose={() => setShowToast(false)}
+        />
+      )}
+      <div className="settings-content">
+        <div className="settings-title">Server</div>
+        <p className="ip-label" style={{ marginBottom: "1rem" }}>
+          {BRAND.shortName} connects to your media backend. The app ships with
+          a default URL; you can point it elsewhere anytime.
+        </p>
+        <div className="input-container">
+          <div className="ip-label">
+            Active server (domain or URL, e.g. example.com or https://host:31415)
+          </div>
+          <div className="username-input">
+            <input
+              type="text"
+              value={draftUrl}
+              onChange={(e) => setDraftUrl(e.target.value)}
+              disabled={isSubmitting}
+            />
           </div>
         </div>
-      )}
-    </div>
+        {currentUrl && (
+          <div className="folder-div" style={{ marginTop: "0.75rem" }}>
+            <div className="folder-name-div">Currently: {currentUrl}</div>
+          </div>
+        )}
+        <div
+          className="login-button-container"
+          style={{ marginTop: "1.25rem" }}
+          onClick={isSubmitting ? undefined : handleSave}
+        >
+          <div className="glass-button">
+            <AnimatePresence mode="wait">
+              {isSubmitting ? (
+                <motion.span key="busy">Saving…</motion.span>
+              ) : (
+                <motion.span key="save">Save server URL</motion.span>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+        {DEFAULT_SERVER_URL ? (
+          <div
+            className="change-password-button"
+            style={{ marginTop: "1rem", cursor: "pointer" }}
+            onClick={isSubmitting ? undefined : handleResetDefault}
+          >
+            Reset to default ({DEFAULT_SERVER_URL})
+          </div>
+        ) : null}
+      </div>
+    </>
   );
 };
+
 const ProfileSettings = ({ user }) => {
   const [newPass, setNewPass] = useState("");
   const [confirmNewPass, setConfirmNewPass] = useState("");

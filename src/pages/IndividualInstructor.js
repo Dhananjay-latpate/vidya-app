@@ -8,7 +8,7 @@ import axios from "../api/axiosInstance";
 import Toast from "../components/Toast/Toast.js";
 import { useAuth } from "../context/AuthContext";
 import Loader from "../components/Loader/Loader.js";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 
 const IndividualInstrucor = () => {
   const { id } = useParams();

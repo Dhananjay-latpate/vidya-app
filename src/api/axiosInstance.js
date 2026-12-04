@@ -1,5 +1,6 @@
 import axios from "axios";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
+import { getConfiguredServerUrl } from "../config/serverUrl.js";
 
 const axiosInstance = axios.create();
 
@@ -22,12 +23,13 @@ const getIP = async () => {
   }
 
   try {
-    const { value } = await Preferences.get({ key: "IP" });
-    preferencesCache.ip = value;
+    const url = await getConfiguredServerUrl();
+    preferencesCache.ip = url;
     preferencesCache.lastIPFetch = now;
-    return preferencesCache.ip;
+    return url;
   } catch (error) {
-    console.error("Error reading IP from preferences:", error);
+    console.error("Error resolving server URL:", error);
+    return null;
   }
 };
 

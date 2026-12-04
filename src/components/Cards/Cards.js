@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Play } from "../../assets";
 import { useEffect, useState } from "react";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../../platform/preferences.js";
 
 const Cards = ({ imgsrc, info, courseId }) => {
   const navigate = useNavigate();

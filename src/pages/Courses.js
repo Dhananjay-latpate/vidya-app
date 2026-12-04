@@ -4,7 +4,7 @@ import axios from "../api/axiosInstance";
 import PreNav from "../components/Navbar/PreNav";
 import { motion } from "framer-motion";
 import Loader from "../components/Loader/Loader";
-import { Preferences } from "@capacitor/preferences";
+import { Preferences } from "../platform/preferences.js";
 
 const Courses = () => {
   const [courses, setCourses] = useState(null);

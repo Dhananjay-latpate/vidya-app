@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { BackHandler, Platform, StatusBar } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, BackHandler, Platform, StatusBar, View } from "react-native";
 import { WebView } from "react-native-webview";
 import Constants from "expo-constants";
 import * as FileSystem from "expo-file-system";
@@ -7,32 +7,55 @@ import * as FileSystem from "expo-file-system";
 const devWebUrl =
   process.env.EXPO_PUBLIC_DEV_WEB_URL || "http://localhost:3000";
 
-/** Production WebView entry (plugin copies CRA build into native assets). */
-function getBundledWebIndexUri() {
-  if (Platform.OS === "android") {
-    return "file:///android_asset/web/index.html";
-  }
+const bundledServerUrl =
+  Constants.expoConfig?.extra?.defaultServerUrl ||
+  "https://vidya-production-93473c3d.up.railway.app";
+
+const ANDROID_BUNDLED_URI = "file:///android_asset/web/index.html";
+
+function getIosBundledUri() {
   const base = FileSystem.bundleDirectory;
-  if (!base) {
-    return null;
+  if (!base) return null;
+  const filePath = `${base}web/index.html`;
+  return filePath.startsWith("file://") ? filePath : `file://${filePath}`;
+}
+
+function buildWebSource(uri, useAndroidBase) {
+  if (Platform.OS === "android" && useAndroidBase && uri.startsWith("file:///android_asset/")) {
+    return {
+      uri,
+      baseUrl: "file:///android_asset/web/",
+    };
   }
-  const path = `${base}web/index.html`;
-  return path.startsWith("file://") ? path : `file://${path}`;
+  return { uri };
 }
 
 export default function App() {
   const webViewRef = useRef(null);
   const canGoBackRef = useRef(false);
+  const usingRemoteFallbackRef = useRef(false);
 
-  const webSource = useMemo(() => {
+  const [webSource, setWebSource] = useState(null);
+
+  useEffect(() => {
     if (__DEV__) {
-      return { uri: devWebUrl };
+      setWebSource(buildWebSource(devWebUrl, false));
+      return;
     }
-    const uri = getBundledWebIndexUri();
-    if (!uri) {
-      console.error("[App] Bundled web index URI could not be resolved");
+    if (Platform.OS === "android") {
+      setWebSource(buildWebSource(ANDROID_BUNDLED_URI, true));
+      return;
     }
-    return { uri: uri ?? devWebUrl };
+    const iosUri = getIosBundledUri();
+    setWebSource(
+      buildWebSource(iosUri ?? bundledServerUrl, Boolean(iosUri)),
+    );
+  }, []);
+
+  const switchToRemoteUi = useCallback(() => {
+    if (usingRemoteFallbackRef.current) return;
+    usingRemoteFallbackRef.current = true;
+    setWebSource(buildWebSource(bundledServerUrl.replace(/\/$/, ""), false));
   }, []);
 
   const onAndroidBack = useCallback(() => {
@@ -50,6 +73,14 @@ export default function App() {
     return () => sub.remove();
   }, [onAndroidBack]);
 
+  if (!webSource) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
   return (
     <>
       <StatusBar barStyle="light-content" />
@@ -65,8 +96,16 @@ export default function App() {
         originWhitelist={["*"]}
         allowFileAccess
         allowUniversalAccessFromFileURLs
+        allowFileAccessFromFileURLs
+        mixedContentMode="always"
         onNavigationStateChange={(nav) => {
           canGoBackRef.current = nav.canGoBack;
+        }}
+        onError={() => {
+          if (!__DEV__) switchToRemoteUi();
+        }}
+        onHttpError={() => {
+          if (!__DEV__) switchToRemoteUi();
         }}
         onMessage={(event) => {
           try {

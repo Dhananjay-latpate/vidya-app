@@ -8,7 +8,7 @@ module.exports = {
     owner: "resillix",
     name: "Eklavya Foundation",
     slug: "eklavya-foundation",
-    version: "1.1.0",
+    version: "1.1.1",
     orientation: "default",
     icon: "./assets/expo/icon.png",
     userInterfaceStyle: "dark",

@@ -35,7 +35,7 @@ module.exports = {
     extra: {
       defaultServerUrl: DEFAULT_SERVER_URL,
       eas: {
-        projectId: process.env.EAS_PROJECT_ID,
+        projectId: "03d5ea6a-c65e-4ed3-88b2-abc0cdb60b8d",
       },
     },
     plugins: ["./plugins/withBundledWeb.cjs"],
